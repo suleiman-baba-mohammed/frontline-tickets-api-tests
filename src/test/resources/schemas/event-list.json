@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "EventResponse list",
+  "description": "A JSON list in which every item is a EventResponse (see event.json).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "venue",
+      "startsAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "name": {
+        "type": "string"
+      },
+      "venue": {
+        "type": "string"
+      },
+      "startsAt": {
+        "type": "string"
+      }
+    }
+  }
+}

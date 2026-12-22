@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "ClaimResponse list",
+  "description": "A JSON list in which every item is a ClaimResponse (see claim.json).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "eventId",
+      "eventName",
+      "ticketTypeId",
+      "ticketTypeName",
+      "unitPrice",
+      "quantity",
+      "totalPrice",
+      "buyerName",
+      "status",
+      "claimedAt",
+      "cancelledAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "eventId": {
+        "type": "integer"
+      },
+      "eventName": {
+        "type": "string"
+      },
+      "ticketTypeId": {
+        "type": "integer"
+      },
+      "ticketTypeName": {
+        "type": "string"
+      },
+      "unitPrice": {
+        "type": "number"
+      },
+      "quantity": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "totalPrice": {
+        "type": "number"
+      },
+      "buyerName": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "CONFIRMED",
+          "CANCELLED"
+        ]
+      },
+      "claimedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "cancelledAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    }
+  }
+}

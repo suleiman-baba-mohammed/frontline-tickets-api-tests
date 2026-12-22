@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "TicketTypeResponse",
+  "description": "Fields and types from the API's OpenAPI description; every field the API always sends is required. Extra fields are allowed, so a new field does not break the tests.",
+  "type": "object",
+  "required": [
+    "id",
+    "eventId",
+    "name",
+    "price",
+    "capacity"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "eventId": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "capacity": {
+      "type": "integer"
+    }
+  }
+}

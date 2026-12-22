@@ -1,0 +1,70 @@
+{
+  "valid": {
+    "quantity": 2,
+    "buyerName": "Ama Mensah"
+  },
+  "invalid": [
+    {
+      "name": "quantity is zero",
+      "changes": {
+        "quantity": 0
+      },
+      "field": "quantity"
+    },
+    {
+      "name": "quantity is above the maximum (101)",
+      "changes": {
+        "quantity": 101
+      },
+      "field": "quantity"
+    },
+    {
+      "name": "quantity is missing",
+      "remove": [
+        "quantity"
+      ],
+      "field": "quantity"
+    },
+    {
+      "name": "buyerName is blank",
+      "changes": {
+        "buyerName": "  "
+      },
+      "field": "buyerName"
+    },
+    {
+      "name": "buyerName is 101 characters",
+      "changes": {
+        "buyerName": "Nana Akua Serwaa Boatemaa Owusu-Ansah Nana Akua Serwaa Boatemaa Owusu-Ansah Nana Akua Serwaa BoatemaA"
+      },
+      "field": "buyerName"
+    },
+    {
+      "name": "ticketTypeId is missing",
+      "remove": [
+        "ticketTypeId"
+      ],
+      "field": "ticketTypeId"
+    }
+  ],
+  "accepted": [
+    {
+      "name": "quantity is one",
+      "changes": {
+        "quantity": 1
+      }
+    },
+    {
+      "name": "quantity is the maximum (100)",
+      "changes": {
+        "quantity": 100
+      }
+    },
+    {
+      "name": "buyerName is 100 characters",
+      "changes": {
+        "buyerName": "Nana Akua Serwaa Boatemaa Owusu-Ansah Nana Akua Serwaa Boatemaa Owusu-Ansah Nana Akua Serwaa Boatema"
+      }
+    }
+  ]
+}
