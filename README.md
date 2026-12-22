@@ -85,6 +85,14 @@ A failing test fails step 3 and so the run. The report steps use `if: ${{ !cance
 report is still published when tests fail, but they cannot turn a failed run green. Nothing in
 the pipeline ignores test failures.
 
+Proof, from two runs of the same suite:
+
+- [A passing run](https://github.com/suleiman-baba-mohammed/frontline-tickets-api-tests/actions/runs/51095490300):
+  every step green, report uploaded.
+- [A failing run](https://github.com/suleiman-baba-mohammed/frontline-tickets-api-tests/actions/runs/51096066084),
+  from a throwaway branch where TC-CLM-04 expected `remaining: 1` instead of `0`: the test step
+  failed, the run is marked failed, and the report was still uploaded.
+
 ## Project layout
 
 ```text
