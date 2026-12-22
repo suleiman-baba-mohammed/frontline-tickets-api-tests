@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0 |
+| Version | 1.1 |
 | Last updated | 2026-12-22 |
 | Owner | Suleiman Mohammed |
 | System under test | [spring-web-b-frontline-tickets](https://github.com/suleiman-baba-mohammed/spring-web-b-frontline-tickets), branch `main` |
@@ -62,7 +62,8 @@ run in any order, and against an API that has been running for a while.
 **No hard-coded values.** The API's address comes from `-Dapi.baseUri` (default in
 `src/test/resources/config/dev.properties`). Request bodies come from JSON files in
 `src/test/resources/testdata`. An id that does not exist is made by creating a resource and
-deleting it, so the test does not guess a number like `999`.
+deleting it, so the test does not guess a number like `999`. Claims cannot be deleted, so an
+unknown claim is the id one past a claim the test has just made.
 
 **Data-driven tests.** The invalid-input cases for each body live in JSON files. One
 `@ParameterizedTest` runs each case, so a new case is a new JSON entry and not new code.
@@ -120,7 +121,7 @@ means an event, and a ticket type in it, created by the test itself.
 |---|---|---|---|---|---|---|
 | TC-EVT-01 | `GET /api/events` | List events | Happy | One fresh event | none | 200; JSON list; every item matches the event schema; the fresh event is in it |
 | TC-EVT-02 | `POST /api/events` | Create an event | Happy | none | Valid event | 201; `Location` ends with `/api/events/{id}`; body matches the schema and echoes the request; `GET` on `Location` returns it |
-| TC-EVT-03 | `POST /api/events` | Invalid event (data-driven) | Negative | none | Missing `name`, blank `venue`, missing `startsAt` | 400; error shape; `fields.<field>` names the problem |
+| TC-EVT-03 | `POST /api/events` | Invalid event (data-driven) | Negative | none | Missing `name`, blank `name`, blank `venue`, missing `startsAt` | 400; error shape; `fields.<field>` names the problem |
 | TC-EVT-04 | `GET /api/events/{id}` | Read an event | Happy | Fresh event | none | 200; schema; same values as created |
 | TC-EVT-05 | `GET /api/events/{id}` | Unknown event | Negative | A deleted event's id | none | 404; error shape; message names the id |
 | TC-EVT-06 | `PUT /api/events/{id}` | Update an event | Happy | Fresh event | Valid event, new name | 200; new name; `GET` shows the change |
@@ -212,3 +213,10 @@ disabled with the defect ID. It shows as *skipped* in the report until the defec
 - `Dockerfile` and `.github/workflows/api-tests.yml`.
 - An Allure report from every run (pipeline artifact), plus a sample in the repository.
 - A README with how to run the tests and the reasons behind the choices made.
+
+## 8. Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-12-22 | First plan, written before any test |
+| 1.1 | 2026-12-22 | TC-EVT-03 also covers a blank name; change history added |
