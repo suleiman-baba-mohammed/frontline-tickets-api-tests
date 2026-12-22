@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "TicketTypeResponse list",
+  "description": "A JSON list in which every item is a TicketTypeResponse (see ticket-type.json).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "eventId",
+      "name",
+      "price",
+      "capacity"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "eventId": {
+        "type": "integer"
+      },
+      "name": {
+        "type": "string"
+      },
+      "price": {
+        "type": "number"
+      },
+      "capacity": {
+        "type": "integer"
+      }
+    }
+  }
+}

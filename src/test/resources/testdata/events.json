@@ -1,0 +1,42 @@
+{
+  "valid": {
+    "name": "Afrobeats Live",
+    "venue": "Accra International Conference Centre",
+    "startsAt": "2027-06-12T19:00:00"
+  },
+  "updated": {
+    "name": "Afrobeats Live: Second Night",
+    "venue": "Accra International Conference Centre",
+    "startsAt": "2027-06-13T19:00:00"
+  },
+  "invalid": [
+    {
+      "name": "name is missing",
+      "remove": [
+        "name"
+      ],
+      "field": "name"
+    },
+    {
+      "name": "name is blank",
+      "changes": {
+        "name": " "
+      },
+      "field": "name"
+    },
+    {
+      "name": "venue is blank",
+      "changes": {
+        "venue": ""
+      },
+      "field": "venue"
+    },
+    {
+      "name": "startsAt is missing",
+      "remove": [
+        "startsAt"
+      ],
+      "field": "startsAt"
+    }
+  ]
+}

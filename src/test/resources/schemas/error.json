@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "ApiError",
+  "description": "Fields and types from the API's OpenAPI description; every field the API always sends is required. Extra fields are allowed, so a new field does not break the tests.",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "status",
+    "error",
+    "message",
+    "fields"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "integer"
+    },
+    "error": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "code": {
+      "type": "string",
+      "enum": [
+        "SOLD_OUT",
+        "REQUEST_IN_PROGRESS",
+        "TICKET_TYPE_NOT_IN_EVENT",
+        "IDEMPOTENCY_KEY_REUSED"
+      ]
+    },
+    "remaining": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

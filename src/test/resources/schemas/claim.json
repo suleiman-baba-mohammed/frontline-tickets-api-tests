@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "ClaimResponse",
+  "description": "Fields and types from the API's OpenAPI description; every field the API always sends is required. Extra fields are allowed, so a new field does not break the tests.",
+  "type": "object",
+  "required": [
+    "id",
+    "eventId",
+    "eventName",
+    "ticketTypeId",
+    "ticketTypeName",
+    "unitPrice",
+    "quantity",
+    "totalPrice",
+    "buyerName",
+    "status",
+    "claimedAt",
+    "cancelledAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "eventId": {
+      "type": "integer"
+    },
+    "eventName": {
+      "type": "string"
+    },
+    "ticketTypeId": {
+      "type": "integer"
+    },
+    "ticketTypeName": {
+      "type": "string"
+    },
+    "unitPrice": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "totalPrice": {
+      "type": "number"
+    },
+    "buyerName": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "CONFIRMED",
+        "CANCELLED"
+      ]
+    },
+    "claimedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cancelledAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
+}

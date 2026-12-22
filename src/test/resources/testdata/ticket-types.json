@@ -1,0 +1,56 @@
+{
+  "valid": {
+    "name": "Regular",
+    "price": 120.0,
+    "capacity": 50
+  },
+  "updated": {
+    "name": "Regular (late release)",
+    "price": 150.0,
+    "capacity": 80
+  },
+  "invalid": [
+    {
+      "name": "name is blank",
+      "changes": {
+        "name": ""
+      },
+      "field": "name"
+    },
+    {
+      "name": "price is missing",
+      "remove": [
+        "price"
+      ],
+      "field": "price"
+    },
+    {
+      "name": "price is below zero (-0.01)",
+      "changes": {
+        "price": -0.01
+      },
+      "field": "price"
+    },
+    {
+      "name": "capacity is zero",
+      "changes": {
+        "capacity": 0
+      },
+      "field": "capacity"
+    }
+  ],
+  "accepted": [
+    {
+      "name": "price is zero (free ticket)",
+      "changes": {
+        "price": 0
+      }
+    },
+    {
+      "name": "capacity is one",
+      "changes": {
+        "capacity": 1
+      }
+    }
+  ]
+}

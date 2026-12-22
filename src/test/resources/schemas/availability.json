@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "AvailabilityResponse",
+  "description": "Fields and types from the API's OpenAPI description; every field the API always sends is required. Extra fields are allowed, so a new field does not break the tests.",
+  "type": "object",
+  "required": [
+    "ticketTypeId",
+    "capacity",
+    "claimed",
+    "remaining"
+  ],
+  "properties": {
+    "ticketTypeId": {
+      "type": "integer"
+    },
+    "capacity": {
+      "type": "integer"
+    },
+    "claimed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "remaining": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}
