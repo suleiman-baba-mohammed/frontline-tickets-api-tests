@@ -1,0 +1,4 @@
+target/
+allure-report/
+.git/
+.idea/
