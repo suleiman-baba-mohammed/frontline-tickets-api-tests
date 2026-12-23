@@ -16,16 +16,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.frontline.apitests.utils.Fixtures.TICKET_TYPES;
 import static com.frontline.apitests.utils.Fixtures.createEvent;
 import static com.frontline.apitests.utils.Fixtures.createTicketType;
 import static com.frontline.apitests.utils.Fixtures.deletedEventId;
 import static com.frontline.apitests.utils.Fixtures.deletedTicketTypeId;
+import static com.frontline.apitests.utils.TestData.TICKET_TYPES;
+import static com.frontline.apitests.utils.TestData.decimal;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
@@ -58,12 +58,16 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("List ticket types")
     @DisplayName("GET .../ticket-types lists only this event's ticket types")
     void listsTicketTypesOfEvent() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.TICKET_TYPES, eventId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.TICKET_TYPES, eventId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE_LIST))
                 .body("id", hasItem((int) ticketTypeId))
                 .body("eventId", everyItem(equalTo((int) eventId)));
@@ -74,9 +78,15 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("List ticket types")
     @DisplayName("GET .../ticket-types answers 404 for an unknown event")
     void listingForUnknownEventIsNotFound() {
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.TICKET_TYPES, deletedEventId())
-                .then().statusCode(SC_NOT_FOUND)
+        // given
+        long unknownEventId = deletedEventId();
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.TICKET_TYPES, unknownEventId);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -85,18 +95,22 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Create a ticket type")
     @DisplayName("POST .../ticket-types creates the ticket type and points Location at it")
     void createsTicketType() {
+        // given
         long eventId = createEvent();
+        Map<String, Object> body = TICKET_TYPES.valid();
 
+        // when
         Response response = given().spec(RequestSpecs.api())
-                .body(TICKET_TYPES.valid())
-                .when().post(ApiPaths.TICKET_TYPES, eventId)
-                .then().statusCode(SC_CREATED)
+                .body(body)
+                .when().post(ApiPaths.TICKET_TYPES, eventId);
+
+        // then
+        response.then().statusCode(SC_CREATED)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE))
                 .body("eventId", equalTo((int) eventId))
                 .body("name", equalTo(TICKET_TYPES.valid().get("name")))
                 .body("price", comparesEqualTo(decimal(TICKET_TYPES.valid().get("price"))))
-                .body("capacity", equalTo(TICKET_TYPES.valid().get("capacity")))
-                .extract().response();
+                .body("capacity", equalTo(TICKET_TYPES.valid().get("capacity")));
 
         long id = response.jsonPath().getLong("id");
         assertThat(response.header("Location"), endsWith("/api/events/" + eventId + "/ticket-types/" + id));
@@ -108,10 +122,17 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Create a ticket type")
     @DisplayName("POST .../ticket-types refuses an invalid ticket type and names the field")
     void refusesInvalidTicketType(BodyCase invalid) {
-        given().spec(RequestSpecs.api())
-                .body(invalid.applyTo(TICKET_TYPES.valid()))
-                .when().post(ApiPaths.TICKET_TYPES, createEvent())
-                .then().statusCode(SC_BAD_REQUEST)
+        // given
+        Map<String, Object> body = invalid.applyTo(TICKET_TYPES.valid());
+        long eventId = createEvent();
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .body(body)
+                .when().post(ApiPaths.TICKET_TYPES, eventId);
+
+        // then
+        response.then().statusCode(SC_BAD_REQUEST)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
                 .body("fields." + invalid.field(), notNullValue());
     }
@@ -122,10 +143,17 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Create a ticket type")
     @DisplayName("POST .../ticket-types accepts values at the edge of the rules")
     void acceptsBoundaryValues(BodyCase accepted) {
-        given().spec(RequestSpecs.api())
-                .body(accepted.applyTo(TICKET_TYPES.valid()))
-                .when().post(ApiPaths.TICKET_TYPES, createEvent())
-                .then().statusCode(SC_CREATED)
+        // given
+        Map<String, Object> body = accepted.applyTo(TICKET_TYPES.valid());
+        long eventId = createEvent();
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .body(body)
+                .when().post(ApiPaths.TICKET_TYPES, eventId);
+
+        // then
+        response.then().statusCode(SC_CREATED)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE));
     }
 
@@ -134,10 +162,17 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Create a ticket type")
     @DisplayName("POST .../ticket-types answers 404 for an unknown event")
     void creatingForUnknownEventIsNotFound() {
-        given().spec(RequestSpecs.api())
-                .body(TICKET_TYPES.valid())
-                .when().post(ApiPaths.TICKET_TYPES, deletedEventId())
-                .then().statusCode(SC_NOT_FOUND)
+        // given
+        Map<String, Object> body = TICKET_TYPES.valid();
+        long unknownEventId = deletedEventId();
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .body(body)
+                .when().post(ApiPaths.TICKET_TYPES, unknownEventId);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -146,12 +181,16 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Read a ticket type")
     @DisplayName("GET .../ticket-types/{id} returns the ticket type")
     void readsTicketType() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.TICKET_TYPE, eventId, ticketTypeId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.TICKET_TYPE, eventId, ticketTypeId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE))
                 .body("id", equalTo((int) ticketTypeId))
                 .body("eventId", equalTo((int) eventId));
@@ -162,11 +201,16 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Read a ticket type")
     @DisplayName("GET .../ticket-types/{id} answers 404 when the ticket type belongs to another event")
     void ticketTypeOfAnotherEventIsNotFound() {
+        // given
         long otherEventsTicketType = createTicketType(createEvent());
+        long eventId = createEvent();
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.TICKET_TYPE, createEvent(), otherEventsTicketType)
-                .then().statusCode(SC_NOT_FOUND)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.TICKET_TYPE, eventId, otherEventsTicketType);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -175,13 +219,18 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Update a ticket type")
     @DisplayName("PUT .../ticket-types/{id} replaces the ticket type's details")
     void updatesTicketType() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
+        Map<String, Object> body = TICKET_TYPES.updated();
 
-        given().spec(RequestSpecs.api())
-                .body(TICKET_TYPES.updated())
-                .when().put(ApiPaths.TICKET_TYPE, eventId, ticketTypeId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .body(body)
+                .when().put(ApiPaths.TICKET_TYPE, eventId, ticketTypeId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE))
                 .body("price", comparesEqualTo(decimal(TICKET_TYPES.updated().get("price"))))
                 .body("capacity", equalTo(TICKET_TYPES.updated().get("capacity")));
@@ -198,13 +247,18 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Update a ticket type")
     @DisplayName("PUT .../ticket-types/{id} refuses invalid details and names the field")
     void refusesInvalidUpdate(BodyCase invalid) {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
+        Map<String, Object> body = invalid.applyTo(TICKET_TYPES.updated());
 
-        given().spec(RequestSpecs.api())
-                .body(invalid.applyTo(TICKET_TYPES.updated()))
-                .when().put(ApiPaths.TICKET_TYPE, eventId, ticketTypeId)
-                .then().statusCode(SC_BAD_REQUEST)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .body(body)
+                .when().put(ApiPaths.TICKET_TYPE, eventId, ticketTypeId);
+
+        // then
+        response.then().statusCode(SC_BAD_REQUEST)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
                 .body("fields." + invalid.field(), notNullValue());
     }
@@ -214,12 +268,18 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Update a ticket type")
     @DisplayName("PUT .../ticket-types/{id} answers 404 for an unknown ticket type")
     void updatingUnknownTicketTypeIsNotFound() {
+        // given
         long eventId = createEvent();
+        Map<String, Object> body = TICKET_TYPES.updated();
+        long unknownTicketTypeId = deletedTicketTypeId(eventId);
 
-        given().spec(RequestSpecs.api())
-                .body(TICKET_TYPES.updated())
-                .when().put(ApiPaths.TICKET_TYPE, eventId, deletedTicketTypeId(eventId))
-                .then().statusCode(SC_NOT_FOUND)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .body(body)
+                .when().put(ApiPaths.TICKET_TYPE, eventId, unknownTicketTypeId);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -228,12 +288,16 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Delete a ticket type")
     @DisplayName("DELETE .../ticket-types/{id} removes the ticket type")
     void deletesTicketType() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
 
-        given().spec(RequestSpecs.api())
-                .when().delete(ApiPaths.TICKET_TYPE, eventId, ticketTypeId)
-                .then().statusCode(SC_NO_CONTENT)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().delete(ApiPaths.TICKET_TYPE, eventId, ticketTypeId);
+
+        // then
+        response.then().statusCode(SC_NO_CONTENT)
                 .body(emptyString());
 
         given().spec(RequestSpecs.api())
@@ -246,11 +310,16 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Delete a ticket type")
     @DisplayName("DELETE .../ticket-types/{id} answers 404 for an unknown ticket type")
     void deletingUnknownTicketTypeIsNotFound() {
+        // given
         long eventId = createEvent();
+        long unknownTicketTypeId = deletedTicketTypeId(eventId);
 
-        given().spec(RequestSpecs.api())
-                .when().delete(ApiPaths.TICKET_TYPE, eventId, deletedTicketTypeId(eventId))
-                .then().statusCode(SC_NOT_FOUND)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().delete(ApiPaths.TICKET_TYPE, eventId, unknownTicketTypeId);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -261,19 +330,19 @@ class TicketTypeApiTest extends BaseApiTest {
     @Story("Create a ticket type")
     @DisplayName("POST .../ticket-types without capacity names the field in its 400 answer")
     void missingCapacityNamesTheField() {
+        // given
         Map<String, Object> body = new HashMap<>(TICKET_TYPES.valid());
         body.remove("capacity");
+        long eventId = createEvent();
 
-        given().spec(RequestSpecs.api())
+        // when
+        Response response = given().spec(RequestSpecs.api())
                 .body(body)
-                .when().post(ApiPaths.TICKET_TYPES, createEvent())
-                .then().statusCode(SC_BAD_REQUEST)
+                .when().post(ApiPaths.TICKET_TYPES, eventId);
+
+        // then
+        response.then().statusCode(SC_BAD_REQUEST)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
                 .body("fields.capacity", notNullValue());
-    }
-
-    /** Prices are compared as numbers, so 120 and 120.00 count as the same price. */
-    private static BigDecimal decimal(Object value) {
-        return new BigDecimal(value.toString());
     }
 }
