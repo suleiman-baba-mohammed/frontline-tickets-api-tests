@@ -73,7 +73,10 @@ the collection's variables to test another environment.
 
 ## The pipeline
 
-`.github/workflows/api-tests.yml` runs on every push:
+`.github/workflows/api-tests.yml` runs on every push to this repository, once a day, and by hand
+from the Actions tab. A change to the API does not start it at once: that would need a workflow
+in the API's repository, which this project may not change. The daily run catches such a change
+within a day. Each run:
 
 1. Checks out this repository, and the API's repository into `api/`.
 2. Builds the API and starts it, then waits until it answers.

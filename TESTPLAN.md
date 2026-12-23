@@ -206,7 +206,7 @@ disabled with the defect ID. It shows as *skipped* in the report until the defec
 | Libraries | JUnit 5, REST Assured, REST Assured JSON Schema validator, Jackson, Allure JUnit 5 and Allure REST Assured |
 | Manual checks | Postman collection in `postman/` |
 | Container | `Dockerfile` runs the suite against a given base URI |
-| Pipeline | GitHub Actions on every push: starts the API from its repository, runs the suite, fails on any test failure, uploads the Allure results and report |
+| Pipeline | GitHub Actions on every push and once a day: starts the API from its repository, runs the suite, fails on any test failure, uploads the Allure results and report |
 
 ## 7. Deliverables
 
