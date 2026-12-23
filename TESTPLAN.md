@@ -173,6 +173,7 @@ means an event, and a ticket type in it, created by the test itself.
 | TC-CLM-17 | `POST /api/claims/{claimId}/cancellation` | Cancel a claim | Happy | A fresh claim | none | 200; `CANCELLED`; `cancelledAt` set; availability `claimed` drops back |
 | TC-CLM-18 | `POST /api/claims/{claimId}/cancellation` | Cancel twice | Retry safety | A cancelled claim | none | 200; same `cancelledAt`; availability unchanged |
 | TC-CLM-19 | `POST /api/claims/{claimId}/cancellation` | Cancel an unknown claim | Negative | An id one past the newest claim | none | 404 |
+| TC-CLM-20 | `POST .../claims` | Retry a refused claim with the same key | Retry safety | A claim refused as sold out; the earlier claim then cancelled | The refused claim and its key again | 201, not a replay; its tickets are counted |
 
 ### Availability
 
