@@ -13,6 +13,7 @@ import io.qameta.allure.Story;
 import io.qameta.allure.TmsLink;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -55,6 +56,9 @@ class CreateClaimTest extends BaseApiTest {
     /** The API's configured maximum per claim ({@code frontline.claims.max-quantity}). */
     private static final int MAX_QUANTITY = 100;
 
+    /** The longest Idempotency-Key the API accepts, from its OpenAPI description. */
+    private static final int MAX_KEY_LENGTH = 255;
+
     private static final String REPLAYED_HEADER = "Idempotent-Replayed";
     private static final String SOLD_OUT = "SOLD_OUT";
 
@@ -68,6 +72,12 @@ class CreateClaimTest extends BaseApiTest {
 
     static List<BodyCase> differentClaims() {
         return CLAIMS.different();
+    }
+
+    static List<Named<String>> invalidKeys() {
+        return List.of(
+                Named.of("key is blank", " "),
+                Named.of("key is 256 characters", newKey(MAX_KEY_LENGTH + 1)));
     }
 
     @Test
@@ -342,5 +352,43 @@ class CreateClaimTest extends BaseApiTest {
                 .header(REPLAYED_HEADER, nullValue())
                 .body("status", equalTo("CONFIRMED"));
         assertThat(claimedCount(eventId, ticketTypeId), equalTo(QUANTITY));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidKeys")
+    @TmsLink("TC-CLM-23")
+    @Story("Claim tickets")
+    @DisplayName("POST .../claims refuses an invalid Idempotency-Key and takes nothing")
+    void refusesInvalidKey(String key) {
+        // given
+        long eventId = createEvent();
+        long ticketTypeId = createTicketType(eventId);
+
+        // when
+        Response response = given().spec(RequestSpecs.claim(claimBody(ticketTypeId), key))
+                .when().post(ApiPaths.EVENT_CLAIMS, eventId);
+
+        // then
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
+                .body("fields.Idempotency-Key", notNullValue());
+        assertThat(claimCountForEvent(eventId), equalTo(0));
+    }
+
+    @Test
+    @TmsLink("TC-CLM-24")
+    @Story("Claim tickets")
+    @DisplayName("POST .../claims accepts an Idempotency-Key of the longest allowed length")
+    void acceptsLongestKey() {
+        // given
+        long eventId = createEvent();
+        long ticketTypeId = createTicketType(eventId);
+
+        // when
+        Response response = given().spec(RequestSpecs.claim(claimBody(ticketTypeId), newKey(MAX_KEY_LENGTH)))
+                .when().post(ApiPaths.EVENT_CLAIMS, eventId);
+
+        // then
+        response.then().statusCode(SC_CREATED)
+                .header(REPLAYED_HEADER, nullValue());
     }
 }

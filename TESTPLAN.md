@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.2 |
+| Version | 1.3 |
 | Last updated | 2026-12-23 |
 | Owner | Suleiman Mohammed |
 | System under test | [spring-web-b-frontline-tickets](https://github.com/suleiman-baba-mohammed/spring-web-b-frontline-tickets), branch `main` |
@@ -79,8 +79,8 @@ unknown claim is the id one past a claim the test has just made.
 - *Equivalence partitioning:* valid input, each kind of invalid input, unknown ids, and
   conflicts are treated as separate groups, with at least one test each.
 - *Boundary values:* `quantity` is tested at 0 and 1 (lower limit) and at 100 and 101
-  (the configured maximum); `buyerName` at 100 and 101 characters; ticket `capacity` at 0
-  and 1; `price` at -0.01 and 0.
+  (the configured maximum); `buyerName` at 100 and 101 characters; `Idempotency-Key` at 255
+  and 256 characters; ticket `capacity` at 0 and 1; `price` at -0.01 and 0.
 - *State checks after the action:* retries, refusals and cancellations are checked by
   reading the claims list and the availability afterwards.
 
@@ -182,6 +182,8 @@ means an event, and a ticket type in it, created by the test itself.
 | TC-CLM-20 | `POST .../claims` | Retry a refused claim with the same key | Retry safety | A claim refused as sold out; the earlier claim then cancelled | The refused claim and its key again | 201, not a replay; its tickets are counted |
 | TC-CLM-21 | `GET /api/claims` | List every claim | Happy | A claim in each of two fresh events | none | 200; both claims are in the list |
 | TC-CLM-22 | `GET .../claims` | Cancelled claim stays in the list | Happy | A cancelled claim | none | 200; the claim is listed as `CANCELLED` |
+| TC-CLM-23 | `POST .../claims` | Invalid `Idempotency-Key` (data-driven) | Negative | Fresh event | Valid claim with a blank key, and with a key of 256 characters | 400; `fields.Idempotency-Key`; no claim made |
+| TC-CLM-24 | `POST .../claims` | Longest allowed key | Boundary | Fresh event | Valid claim with a key of 255 characters | 201 |
 
 ### Availability
 
@@ -230,3 +232,4 @@ defect ID, so it shows as *skipped* in the report until the defect is fixed.
 | 1.0 | 2026-12-22 | First plan, written before any test |
 | 1.1 | 2026-12-22 | TC-EVT-03 also covers a blank name; change history added |
 | 1.2 | 2026-12-23 | TC-CLM-20 to TC-CLM-22 added; TC-CLM-01 checks the price; TC-EVT-06 checks every field; in-progress 409 listed as out of scope |
+| 1.3 | 2026-12-23 | TC-CLM-23 and TC-CLM-24 added; TC-CLM-02 compares the whole answer; TC-CLM-03 also tries another buyer; reads check every saved value |
