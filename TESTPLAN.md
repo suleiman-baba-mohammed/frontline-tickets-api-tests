@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.1 |
-| Last updated | 2026-12-22 |
+| Version | 1.2 |
+| Last updated | 2026-12-23 |
 | Owner | Suleiman Mohammed |
 | System under test | [spring-web-b-frontline-tickets](https://github.com/suleiman-baba-mohammed/spring-web-b-frontline-tickets), branch `main` |
 
@@ -15,6 +15,8 @@ Frontline Tickets sells event tickets through a REST API. Its two promises to bu
    `Idempotency-Key` gets the original answer back, and no new tickets are taken.
 2. **A sold-out ticket type is refused.** A claim for more tickets than are left gets a
    `409` with `code: SOLD_OUT`, and nothing is taken.
+
+**TC-CLM-02** proves the first promise and **TC-CLM-04** the second.
 
 This plan describes how an automated suite checks those promises, and the rest of the
 API's contract, over HTTP against the running API. The API's code is not changed to make
@@ -33,13 +35,15 @@ a test pass: every test runs against the API exactly as it is on `main`.
 
 **Objectives:**
 
-- Every operation has a happy-path test and a test for each error it can return.
+- Every operation has a happy-path test and a test for each error it can return, except the
+  in-progress `409` listed as out of scope.
 - The retry-safety and sold-out tests prove the result by reading the state afterwards
   (the claims list and the availability numbers), not only by the status code.
-- Every response is checked for its status, its headers (`Location` on every `201`) and its
+- Every kind of response is checked for its status, its headers (`Location` on every `201`) and its
   body against a JSON Schema taken from the OpenAPI description.
-- Every `400`, `404`, `409` and `422` is checked for the shared error shape (`status`,
-  `error`, `message`, `fields`) and the field or code that explains it.
+- Error answers are checked for the shared error shape (`status`, `error`, `message`, `fields`),
+  for a body `status` equal to the HTTP status, and for the field or code that explains the
+  error where there is one. The exception is broken JSON (defect D-02).
 
 **Out of scope:**
 
@@ -47,6 +51,8 @@ a test pass: every test runs against the API exactly as it is on `main`.
 - Many claims arriving at the same moment. The API's own tests already prove its locking
   with many threads; over HTTP the timing is too uncertain to give a test that fails reliably.
 - Security. The API has no authentication yet (its `DESIGN.md` lists this as a limitation).
+- The `409 REQUEST_IN_PROGRESS` answer. It appears only when a retry arrives while the first
+  request is still being processed, which takes milliseconds. The API's own tests cover it.
 - The API's internal timers, such as the job that frees idempotency keys stuck in progress
   after one minute. A test would have to wait over a minute, and the result depends on timing.
 
@@ -59,7 +65,7 @@ test relies on the seed data or on another test. Each test creates the event and
 it needs through the API, and uses its own buyer name and a new `Idempotency-Key`. Tests can
 run in any order, and against an API that has been running for a while.
 
-**No hard-coded values.** The API's address comes from `-Dapi.baseUri` (default in
+**Addresses and data kept out of the tests.** The API's address comes from `-Dapi.baseUri` (default in
 `src/test/resources/config/dev.properties`). Request bodies come from JSON files in
 `src/test/resources/testdata`. An id that does not exist is made by creating a resource and
 deleting it, so the test does not guess a number like `999`. Claims cannot be deleted, so an
@@ -103,7 +109,7 @@ From the API's OpenAPI description and `DESIGN.md`:
 | `GET /api/events/{eventId}/ticket-types/{id}` | 200 | 404 (also when the type belongs to another event) |
 | `PUT /api/events/{eventId}/ticket-types/{id}` | 200 | 400, 404 |
 | `DELETE /api/events/{eventId}/ticket-types/{id}` | 204 | 404 |
-| `POST /api/events/{eventId}/claims` | 201 + `Location: /api/claims/{id}`; a replay repeats it with `Idempotent-Replayed: true` | 400 (body or missing key), 404 unknown event, 409 `SOLD_OUT` (with `remaining`), 422 `TICKET_TYPE_NOT_IN_EVENT`, 422 `IDEMPOTENCY_KEY_REUSED` |
+| `POST /api/events/{eventId}/claims` | 201 + `Location: /api/claims/{id}`; a replay repeats it with `Idempotent-Replayed: true` | 400 (body or missing key), 404 unknown event, 409 `SOLD_OUT` (with `remaining`), 409 `REQUEST_IN_PROGRESS` (out of scope), 422 `TICKET_TYPE_NOT_IN_EVENT`, 422 `IDEMPOTENCY_KEY_REUSED` |
 | `GET /api/events/{eventId}/claims` | 200, list (cancelled claims included) | 404 |
 | `GET /api/claims` | 200, list; `buyerName` narrows it | none |
 | `GET /api/claims/{claimId}` | 200 | 404 |
@@ -188,12 +194,12 @@ means an event, and a ticket type in it, created by the test itself.
 ### Known defects
 
 Found while reading the contract and checking the running API. The API's code may not be
-changed in this lab, so the test for each defect is written as the contract says and
-disabled with the defect ID. It shows as *skipped* in the report until the defect is fixed.
+changed in this lab. The test for D-01 is written as the contract says and disabled with the
+defect ID, so it shows as *skipped* in the report until the defect is fixed.
 
 | ID | Defect | Found by | Effect |
 |---|---|---|---|
-| D-01 | `POST .../ticket-types` without `capacity` returns 400 with the framework's default body (`timestamp`, `status`, `error`, `path`): no `message` and no `fields`. The OpenAPI description lists `capacity` as optional, and every other 400 explains which field is wrong. | TC-TT-14 | A client is not told what to fix. |
+| D-01 | `POST .../ticket-types` without `capacity` returns 400 with the framework's default body (`timestamp`, `status`, `error`, `path`): no `message` and no `fields`. The OpenAPI description lists `capacity` as optional, and the API's other validation errors say which field is wrong. | TC-TT-14 | A client is not told what to fix. |
 | D-02 | A body that is not valid JSON, or a path id that is not a number, also returns the framework's default 400 body instead of the API's error shape. | TC-EVT-11 (checks the status only) | Same as D-01; lower impact, since a client sending broken JSON has a bug of its own. |
 
 ## 6. Environment and tools
@@ -223,3 +229,4 @@ disabled with the defect ID. It shows as *skipped* in the report until the defec
 |---|---|---|
 | 1.0 | 2026-12-22 | First plan, written before any test |
 | 1.1 | 2026-12-22 | TC-EVT-03 also covers a blank name; change history added |
+| 1.2 | 2026-12-23 | TC-CLM-20 to TC-CLM-22 added; TC-CLM-01 checks the price; TC-EVT-06 checks every field; in-progress 409 listed as out of scope |

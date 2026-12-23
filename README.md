@@ -121,9 +121,9 @@ src/test/resources/
 
 ### What is covered
 
-All 16 operations in the API's OpenAPI description, with a happy path and every error each one
-can return: 47 test cases (40 tests and 7 data-driven tests), which make 67 runs. One run is
-skipped on purpose (see *Known defects*). The full list is in [TESTPLAN.md](TESTPLAN.md#5-test-cases).
+All 16 operations in the API's OpenAPI description, with a happy path and the errors each one
+can return, except the in-progress `409` (see *Not covered*): 50 test cases (43 tests and
+7 data-driven tests), which make 70 runs. One run is skipped on purpose (see *Known defects*). The full list is in [TESTPLAN.md](TESTPLAN.md#5-test-cases).
 
 ### The two promises, and proof that their tests can fail
 
@@ -134,15 +134,22 @@ skipped on purpose (see *Known defects*). The full list is in [TESTPLAN.md](TEST
   `remaining: 0`, and checks that the claim count and availability did not change.
   **TC-CLM-05** asks for more than are left and expects the right `remaining`.
 
-To prove these tests are not tests that always pass, I ran the suite against two broken copies
-of the API, built outside this repository and thrown away afterwards:
+To prove the suite notices a broken API, I ran it against copies of the API with one fault each,
+built outside this repository:
 
 | Change made to a copy of the API | Tests that failed |
 |---|---|
 | Ignore the saved answer for a repeated key, so a retry issues new tickets | TC-CLM-02 only |
-| Remove the capacity check, so any quantity is issued | TC-CLM-04 and TC-CLM-05 only |
+| Remove the capacity check, so any quantity is issued | TC-CLM-04, TC-CLM-05 and TC-CLM-20 |
+| Keep a refused claim's key locked | TC-CLM-20 only |
+| Charge 1.50 instead of the ticket type's price | TC-CLM-01 only |
+| Leave cancelled claims out of the event's list | TC-CLM-22 only |
+| Return an empty list from `GET /api/claims` without a filter | TC-CLM-21 only |
+| Ignore the new venue when an event is updated | TC-EVT-06 only |
+| Send no `Location` for a claim | TC-CLM-01 and TC-CLM-02 |
+| Put status 0 in the error bodies | every test that checks an error body |
 
-Against the unchanged API, all of them pass.
+Against an unchanged copy, every test passes except the one skipped on purpose.
 
 ### Choices and why
 
@@ -153,36 +160,43 @@ Against the unchanged API, all of them pass.
   deleted, so it is certain not to exist. Claims cannot be deleted, so an unknown claim is the id
   one past a claim the test just made. This assumes no other client creates a claim at the same
   moment, which holds for a test API.
-- **Nothing is hard-coded.** The address comes from `-Dapi.baseUri` or `dev.properties`; bodies,
+- **Addresses and data are kept out of the tests.** The address comes from `-Dapi.baseUri` or `dev.properties`; bodies,
   invalid cases and boundary cases come from `testdata/*.json`; paths and schema names are named
-  constants in one place.
+  constants in one place. The API's limit of 100 tickets per claim is a named constant in
+  `CreateClaimTest`; its OpenAPI description does not give it, so a change to it means a change
+  here.
 - **Data-driven invalid input.** Each invalid case is "the valid body with one thing broken", read
   from JSON. Adding a case is a new JSON entry, not new code.
 - **Bodies checked against JSON Schema, not compared whole.** The schemas copy the field names and
   types from the OpenAPI description and require every field the API always sends. They allow
   extra fields, because ticket tiers will add some. Each test then checks only the values its
   behaviour depends on.
-- **Error shapes checked on every error.** Every 400, 404, 409 and 422 is validated against the
-  shared error schema (`status`, `error`, `message`, `fields`), and the test checks the field or
-  `code` that explains the error.
+- **Error shapes checked on every error.** Error answers are validated against the shared error schema
+  (`status`, `error`, `message`, `fields`), and the `status` in the body must match the HTTP
+  status. Tests for a 400, 409 or 422 also check the field or `code` that explains the error.
+  The one exception is broken JSON (defect D-02).
 - **Prices compared as numbers.** REST Assured is set to read decimals as `BigDecimal`, so a price
   of `150.00` is not rounded, and `120` and `120.00` compare as equal.
 
 ### Known defects
 
-Found while testing; the API's code may not be changed here. Each has a test written as the
-contract says, disabled with the defect ID, so it shows as *skipped* in the report.
+Found while testing; the API's code may not be changed here.
 
 - **D-01:** `POST .../ticket-types` without `capacity` returns the framework's default 400 body
   (no `message`, no `fields`), although the OpenAPI description lists `capacity` as optional.
-  TC-TT-14 checks for the API's error shape. With the test switched on, it fails on exactly this.
+  TC-TT-14 checks for the API's error shape and would fail on this, so it is disabled with the
+  defect ID and shows as *skipped* in the report.
 - **D-02:** a body that is not valid JSON, or a path id that is not a number, also gets the
-  framework's default 400 body. TC-EVT-11 checks only the status for now.
+  framework's default 400 body. TC-EVT-11 sends broken JSON and checks only the status, so it
+  passes. The path id has no test.
 
 ### Not covered, and why
 
 - **Claims arriving at the same moment.** Over HTTP the timing is not under the test's control,
   so a race test would pass or fail by luck. The API's own `ClaimConcurrencyTest` covers this.
+- **The `409 REQUEST_IN_PROGRESS` answer.** It appears only when a retry arrives while the first
+  request is still being processed, which takes milliseconds. The API's own
+  `ClaimInProgressTest` covers it.
 - **The clean-up of stuck keys.** It frees a key one minute after a request hangs; a test would
   wait over a minute, and the result depends on timing.
 - **Load, performance and security.** Out of scope for this suite (see the test plan).
