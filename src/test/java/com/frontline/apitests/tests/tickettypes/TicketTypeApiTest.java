@@ -3,6 +3,7 @@ package com.frontline.apitests.tests.tickettypes;
 import com.frontline.apitests.base.BaseApiTest;
 import com.frontline.apitests.models.BodyCase;
 import com.frontline.apitests.specs.RequestSpecs;
+import com.frontline.apitests.specs.ResponseSpecs;
 import com.frontline.apitests.utils.ApiPaths;
 import com.frontline.apitests.utils.Schemas;
 import io.qameta.allure.Feature;
@@ -86,8 +87,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().get(ApiPaths.TICKET_TYPES, unknownEventId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -132,8 +132,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().post(ApiPaths.TICKET_TYPES, eventId);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields." + invalid.field(), notNullValue());
     }
 
@@ -172,8 +171,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().post(ApiPaths.TICKET_TYPES, unknownEventId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -210,8 +208,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().get(ApiPaths.TICKET_TYPE, eventId, otherEventsTicketType);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -258,8 +255,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().put(ApiPaths.TICKET_TYPE, eventId, ticketTypeId);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields." + invalid.field(), notNullValue());
     }
 
@@ -279,8 +275,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().put(ApiPaths.TICKET_TYPE, eventId, unknownTicketTypeId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -319,8 +314,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().delete(ApiPaths.TICKET_TYPE, eventId, unknownTicketTypeId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -341,8 +335,7 @@ class TicketTypeApiTest extends BaseApiTest {
                 .when().post(ApiPaths.TICKET_TYPES, eventId);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields.capacity", notNullValue());
     }
 }

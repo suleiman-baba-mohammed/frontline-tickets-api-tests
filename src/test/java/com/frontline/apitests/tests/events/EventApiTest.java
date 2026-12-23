@@ -3,6 +3,7 @@ package com.frontline.apitests.tests.events;
 import com.frontline.apitests.base.BaseApiTest;
 import com.frontline.apitests.models.BodyCase;
 import com.frontline.apitests.specs.RequestSpecs;
+import com.frontline.apitests.specs.ResponseSpecs;
 import com.frontline.apitests.utils.ApiPaths;
 import com.frontline.apitests.utils.Schemas;
 import io.qameta.allure.Feature;
@@ -105,8 +106,7 @@ class EventApiTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENTS);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields." + invalid.field(), notNullValue());
     }
 
@@ -142,9 +142,7 @@ class EventApiTest extends BaseApiTest {
                 .when().get(ApiPaths.EVENT, unknownId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
-                .body("status", equalTo(SC_NOT_FOUND))
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND))
                 .body("message", containsString(String.valueOf(unknownId)));
     }
 
@@ -191,8 +189,7 @@ class EventApiTest extends BaseApiTest {
                 .when().put(ApiPaths.EVENT, eventId);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields." + invalid.field(), notNullValue());
     }
 
@@ -211,8 +208,7 @@ class EventApiTest extends BaseApiTest {
                 .when().put(ApiPaths.EVENT, unknownEventId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -249,8 +245,7 @@ class EventApiTest extends BaseApiTest {
                 .when().delete(ApiPaths.EVENT, unknownEventId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test

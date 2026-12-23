@@ -3,6 +3,7 @@ package com.frontline.apitests.tests.claims;
 import com.frontline.apitests.base.BaseApiTest;
 import com.frontline.apitests.models.BodyCase;
 import com.frontline.apitests.specs.RequestSpecs;
+import com.frontline.apitests.specs.ResponseSpecs;
 import com.frontline.apitests.utils.ApiPaths;
 import com.frontline.apitests.utils.Schemas;
 import io.qameta.allure.Feature;
@@ -153,8 +154,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
-        response.then().statusCode(SC_UNPROCESSABLE_ENTITY)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_UNPROCESSABLE_ENTITY))
                 .body("code", equalTo("IDEMPOTENCY_KEY_REUSED"));
         assertThat(claimCountForEvent(eventId), equalTo(1));
     }
@@ -178,8 +178,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
-        response.then().statusCode(SC_CONFLICT)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_CONFLICT))
                 .body("code", equalTo(SOLD_OUT))
                 .body("remaining", equalTo(0));
         assertThat(claimCountForEvent(eventId), equalTo(1));
@@ -203,8 +202,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
-        response.then().statusCode(SC_CONFLICT)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_CONFLICT))
                 .body("code", equalTo(SOLD_OUT))
                 .body("remaining", equalTo(capacity - QUANTITY));
         assertThat(claimedCount(eventId, ticketTypeId), equalTo(QUANTITY));
@@ -225,8 +223,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields.Idempotency-Key", notNullValue());
         assertThat(claimCountForEvent(eventId), equalTo(0));
     }
@@ -247,8 +244,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
-        response.then().statusCode(SC_BAD_REQUEST)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_BAD_REQUEST))
                 .body("fields." + invalid.field(), notNullValue());
         assertThat(claimCountForEvent(eventId), equalTo(0));
     }
@@ -287,8 +283,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, unknownEventId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -305,8 +300,7 @@ class CreateClaimTest extends BaseApiTest {
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
-        response.then().statusCode(SC_UNPROCESSABLE_ENTITY)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR))
+        response.then().spec(ResponseSpecs.error(SC_UNPROCESSABLE_ENTITY))
                 .body("code", equalTo("TICKET_TYPE_NOT_IN_EVENT"))
                 .body("fields.ticketTypeId", notNullValue());
         assertThat(claimCountForEvent(eventId), equalTo(0));

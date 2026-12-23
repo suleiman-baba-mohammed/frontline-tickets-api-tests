@@ -2,6 +2,7 @@ package com.frontline.apitests.tests.availability;
 
 import com.frontline.apitests.base.BaseApiTest;
 import com.frontline.apitests.specs.RequestSpecs;
+import com.frontline.apitests.specs.ResponseSpecs;
 import com.frontline.apitests.utils.ApiPaths;
 import com.frontline.apitests.utils.Schemas;
 import io.qameta.allure.Feature;
@@ -83,7 +84,6 @@ class AvailabilityApiTest extends BaseApiTest {
                 .when().get(ApiPaths.AVAILABILITY, eventId, unknownTicketTypeId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 }
