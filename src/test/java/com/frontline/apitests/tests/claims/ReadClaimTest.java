@@ -12,6 +12,7 @@ import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 import static com.frontline.apitests.utils.Fixtures.cancelClaim;
@@ -21,12 +22,17 @@ import static com.frontline.apitests.utils.Fixtures.createTicketType;
 import static com.frontline.apitests.utils.Fixtures.deleteEvent;
 import static com.frontline.apitests.utils.Fixtures.deletedEventId;
 import static com.frontline.apitests.utils.TestData.EVENTS;
+import static com.frontline.apitests.utils.TestData.QUANTITY;
+import static com.frontline.apitests.utils.TestData.TICKET_TYPES;
 import static com.frontline.apitests.utils.TestData.claimBody;
+import static com.frontline.apitests.utils.TestData.decimal;
 import static com.frontline.apitests.utils.TestData.uniqueBuyerName;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.apache.http.HttpStatus.SC_NOT_FOUND;
 import static org.apache.http.HttpStatus.SC_OK;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
@@ -57,7 +63,14 @@ class ReadClaimTest extends BaseApiTest {
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM))
                 .body("id", equalTo((int) claimId))
                 .body("eventId", equalTo((int) eventId))
-                .body("buyerName", equalTo(body.get("buyerName")));
+                .body("ticketTypeId", equalTo((int) ticketTypeId))
+                .body("quantity", equalTo(QUANTITY))
+                .body("buyerName", equalTo(body.get("buyerName")))
+                .body("status", equalTo("CONFIRMED"));
+        BigDecimal price = decimal(TICKET_TYPES.valid().get("price"));
+        assertThat(decimal(response.path("unitPrice")), comparesEqualTo(price));
+        assertThat(decimal(response.path("totalPrice")),
+                comparesEqualTo(price.multiply(BigDecimal.valueOf(QUANTITY))));
     }
 
     @Test

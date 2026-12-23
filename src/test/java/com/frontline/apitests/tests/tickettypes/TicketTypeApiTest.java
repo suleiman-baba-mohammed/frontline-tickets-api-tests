@@ -191,7 +191,10 @@ class TicketTypeApiTest extends BaseApiTest {
         response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE))
                 .body("id", equalTo((int) ticketTypeId))
-                .body("eventId", equalTo((int) eventId));
+                .body("eventId", equalTo((int) eventId))
+                .body("name", equalTo(TICKET_TYPES.valid().get("name")))
+                .body("capacity", equalTo(TICKET_TYPES.valid().get("capacity")));
+        assertThat(decimal(response.path("price")), comparesEqualTo(decimal(TICKET_TYPES.valid().get("price"))));
     }
 
     @Test
@@ -232,10 +235,12 @@ class TicketTypeApiTest extends BaseApiTest {
                 .body("capacity", equalTo(TICKET_TYPES.updated().get("capacity")));
         assertThat(decimal(response.path("price")), comparesEqualTo(decimal(TICKET_TYPES.updated().get("price"))));
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.TICKET_TYPE, eventId, ticketTypeId)
-                .then().statusCode(SC_OK)
-                .body("name", equalTo(TICKET_TYPES.updated().get("name")));
+        Response saved = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.TICKET_TYPE, eventId, ticketTypeId);
+        saved.then().statusCode(SC_OK)
+                .body("name", equalTo(TICKET_TYPES.updated().get("name")))
+                .body("capacity", equalTo(TICKET_TYPES.updated().get("capacity")));
+        assertThat(decimal(saved.path("price")), comparesEqualTo(decimal(TICKET_TYPES.updated().get("price"))));
     }
 
     @ParameterizedTest(name = "{0}")

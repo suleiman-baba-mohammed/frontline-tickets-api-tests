@@ -147,9 +147,9 @@ means an event, and a ticket type in it, created by the test itself.
 | TC-TT-04 | `POST .../ticket-types` | Invalid ticket type (data-driven) | Negative | Fresh event | Blank `name`, missing `price`, `price` -0.01, `capacity` 0 | 400; `fields.<field>` |
 | TC-TT-05 | `POST .../ticket-types` | Boundary values accepted | Boundary | Fresh event | `price` 0, `capacity` 1 | 201 |
 | TC-TT-06 | `POST .../ticket-types` | Unknown event | Negative | A deleted event's id | Valid ticket type | 404 |
-| TC-TT-07 | `GET .../ticket-types/{id}` | Read a ticket type | Happy | Fresh event | none | 200; schema |
+| TC-TT-07 | `GET .../ticket-types/{id}` | Read a ticket type | Happy | Fresh event | none | 200; schema; same values as created |
 | TC-TT-08 | `GET .../ticket-types/{id}` | Ticket type of another event | Negative | Two fresh events | none | 404 |
-| TC-TT-09 | `PUT .../ticket-types/{id}` | Update a ticket type | Happy | Fresh event | New price and capacity | 200; new values |
+| TC-TT-09 | `PUT .../ticket-types/{id}` | Update a ticket type | Happy | Fresh event | New name, price and capacity | 200; new values; `GET` shows them too |
 | TC-TT-10 | `PUT .../ticket-types/{id}` | Invalid update (data-driven) | Negative | Fresh event | Same cases as TC-TT-04 | 400; `fields.<field>` |
 | TC-TT-11 | `PUT .../ticket-types/{id}` | Update an unknown ticket type | Negative | A deleted ticket type's id | Valid ticket type | 404 |
 | TC-TT-12 | `DELETE .../ticket-types/{id}` | Delete a ticket type | Happy | Fresh event | none | 204; `GET` then returns 404 |
@@ -170,7 +170,7 @@ means an event, and a ticket type in it, created by the test itself.
 | TC-CLM-08 | `POST .../claims` | Boundary values accepted | Boundary | Fresh event, capacity 100 | `quantity` 1 and 100; `buyerName` 100 characters | 201 |
 | TC-CLM-09 | `POST .../claims` | Unknown event | Negative | A deleted event's id | Valid claim | 404 |
 | TC-CLM-10 | `POST .../claims` | Ticket type of another event | Negative | Two fresh events | Claim event A with B's ticket type | 422 `TICKET_TYPE_NOT_IN_EVENT`; `fields.ticketTypeId` |
-| TC-CLM-11 | `GET /api/claims/{claimId}` | Read a claim | Happy | A fresh claim | none | 200; schema; same values |
+| TC-CLM-11 | `GET /api/claims/{claimId}` | Read a claim | Happy | A fresh claim | none | 200; schema; same event, ticket type, quantity, buyer, price and total |
 | TC-CLM-12 | `GET /api/claims/{claimId}` | Unknown claim | Negative | An id one past the newest claim | none | 404 |
 | TC-CLM-13 | `GET .../claims` | List an event's claims | Happy | Fresh event, 2 claims | none | 200; exactly those 2 claims |
 | TC-CLM-14 | `GET .../claims` | Unknown event | Negative | A deleted event's id | none | 404 |
