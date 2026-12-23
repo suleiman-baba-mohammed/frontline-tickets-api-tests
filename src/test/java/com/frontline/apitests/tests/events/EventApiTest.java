@@ -126,7 +126,9 @@ class EventApiTest extends BaseApiTest {
         response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.EVENT))
                 .body("id", equalTo((int) eventId))
-                .body("name", equalTo(EVENTS.valid().get("name")));
+                .body("name", equalTo(EVENTS.valid().get("name")))
+                .body("venue", equalTo(EVENTS.valid().get("venue")))
+                .body("startsAt", equalTo(EVENTS.valid().get("startsAt")));
     }
 
     @Test
