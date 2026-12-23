@@ -100,6 +100,7 @@ src/test/java/com/frontline/apitests/
   base/BaseApiTest          shared set-up: log a request and response only when a check fails
   config/TestConfig         where the API is: -Dapi.baseUri, else config/dev.properties
   specs/RequestSpecs        settings every request shares (base URI, JSON, Allure filter)
+  specs/ResponseSpecs       what every error answer shares (shape, matching status)
   models/                   test data shapes: ResourceData (one data file), BodyCase (one case)
   utils/                    paths, schema names, TestData (what to send), Fixtures (set-up)
   tests/events/             one class per area of the API

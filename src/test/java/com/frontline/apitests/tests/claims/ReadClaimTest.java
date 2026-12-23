@@ -2,6 +2,7 @@ package com.frontline.apitests.tests.claims;
 
 import com.frontline.apitests.base.BaseApiTest;
 import com.frontline.apitests.specs.RequestSpecs;
+import com.frontline.apitests.specs.ResponseSpecs;
 import com.frontline.apitests.utils.ApiPaths;
 import com.frontline.apitests.utils.Schemas;
 import io.qameta.allure.Feature;
@@ -70,8 +71,7 @@ class ReadClaimTest extends BaseApiTest {
                 .when().get(ApiPaths.CLAIM, newestClaimId + 1);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
@@ -108,8 +108,7 @@ class ReadClaimTest extends BaseApiTest {
                 .when().get(ApiPaths.EVENT_CLAIMS, unknownEventId);
 
         // then
-        response.then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
+        response.then().spec(ResponseSpecs.error(SC_NOT_FOUND));
     }
 
     @Test
