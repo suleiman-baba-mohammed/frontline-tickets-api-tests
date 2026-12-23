@@ -124,7 +124,7 @@ means an event, and a ticket type in it, created by the test itself.
 | TC-EVT-03 | `POST /api/events` | Invalid event (data-driven) | Negative | none | Missing `name`, blank `name`, blank `venue`, missing `startsAt` | 400; error shape; `fields.<field>` names the problem |
 | TC-EVT-04 | `GET /api/events/{id}` | Read an event | Happy | Fresh event | none | 200; schema; same values as created |
 | TC-EVT-05 | `GET /api/events/{id}` | Unknown event | Negative | A deleted event's id | none | 404; error shape; message names the id |
-| TC-EVT-06 | `PUT /api/events/{id}` | Update an event | Happy | Fresh event | Valid event, new name | 200; new name; `GET` shows the change |
+| TC-EVT-06 | `PUT /api/events/{id}` | Update an event | Happy | Fresh event | Valid event, all fields new | 200; new name; `GET` shows the new name, venue and start |
 | TC-EVT-07 | `PUT /api/events/{id}` | Invalid update (data-driven) | Negative | Fresh event | Same cases as TC-EVT-03 | 400; `fields.<field>` |
 | TC-EVT-08 | `PUT /api/events/{id}` | Update an unknown event | Negative | A deleted event's id | Valid event | 404 |
 | TC-EVT-09 | `DELETE /api/events/{id}` | Delete an event | Happy | Fresh event | none | 204, empty body; `GET` then returns 404 |

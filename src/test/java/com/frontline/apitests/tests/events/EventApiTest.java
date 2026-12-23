@@ -170,6 +170,7 @@ class EventApiTest extends BaseApiTest {
                 .when().get(ApiPaths.EVENT, eventId)
                 .then().statusCode(SC_OK)
                 .body("name", equalTo(EVENTS.updated().get("name")))
+                .body("venue", equalTo(EVENTS.updated().get("venue")))
                 .body("startsAt", equalTo(EVENTS.updated().get("startsAt")));
     }
 
