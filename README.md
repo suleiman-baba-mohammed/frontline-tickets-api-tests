@@ -122,8 +122,10 @@ src/test/resources/
 ### What is covered
 
 All 16 operations in the API's OpenAPI description, with a happy path and the errors each one
-can return, except the in-progress `409` (see *Not covered*): 50 test cases (43 tests and
-7 data-driven tests), which make 70 runs. One run is skipped on purpose (see *Known defects*). The full list is in [TESTPLAN.md](TESTPLAN.md#5-test-cases).
+can return, except the in-progress `409` (see *Not covered*): 52 test cases (43 tests and
+9 data-driven tests), which make 74 runs. One run is
+skipped on purpose (see *Known defects*). The full list is in
+[TESTPLAN.md](TESTPLAN.md#5-test-cases).
 
 ### The two promises, and proof that their tests can fail
 
@@ -140,9 +142,14 @@ built outside this repository:
 | Change made to a copy of the API | Tests that failed |
 |---|---|
 | Ignore the saved answer for a repeated key, so a retry issues new tickets | TC-CLM-02 only |
+| Answer a retry with the right claim but the wrong quantity | TC-CLM-02 only |
+| Ignore the buyer when a key is reused, so another buyer gets the first one's claim | TC-CLM-03 only |
+| Accept a blank key, or one that is too long | TC-CLM-23 only |
 | Remove the capacity check, so any quantity is issued | TC-CLM-04, TC-CLM-05 and TC-CLM-20 |
 | Keep a refused claim's key locked | TC-CLM-20 only |
-| Charge 1.50 instead of the ticket type's price | TC-CLM-01 only |
+| Charge 1.50 instead of the ticket type's price | TC-CLM-01 and TC-CLM-11 |
+| Show the wrong quantity and total when a claim is read | TC-CLM-11 only |
+| Answer a ticket type update with the new price but save the old one | TC-TT-09 only |
 | Leave cancelled claims out of the event's list | TC-CLM-22 only |
 | Return an empty list from `GET /api/claims` without a filter | TC-CLM-21 only |
 | Ignore the new venue when an event is updated | TC-EVT-06 only |
@@ -160,11 +167,11 @@ Against an unchanged copy, every test passes except the one skipped on purpose.
   deleted, so it is certain not to exist. Claims cannot be deleted, so an unknown claim is the id
   one past a claim the test just made. This assumes no other client creates a claim at the same
   moment, which holds for a test API.
-- **Addresses and data are kept out of the tests.** The address comes from `-Dapi.baseUri` or `dev.properties`; bodies,
-  invalid cases and boundary cases come from `testdata/*.json`; paths and schema names are named
-  constants in one place. The API's limit of 100 tickets per claim is a named constant in
-  `CreateClaimTest`; its OpenAPI description does not give it, so a change to it means a change
-  here.
+- **Addresses and data are kept out of the tests.** The address comes from `-Dapi.baseUri` or
+  `dev.properties`; bodies, invalid cases and boundary cases come from `testdata/*.json`; paths
+  and schema names are named constants in one place. The API's limits of 100 tickets per claim
+  and 255 characters per key are named constants in `CreateClaimTest`, so a change to either
+  means a change there.
 - **Data-driven invalid input.** Each invalid case is "the valid body with one thing broken", read
   from JSON. Adding a case is a new JSON entry, not new code.
 - **Bodies checked against JSON Schema, not compared whole.** The schemas copy the field names and
