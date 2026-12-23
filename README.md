@@ -128,7 +128,7 @@ can return, except the in-progress `409` (see *Not covered*): 50 test cases (43 
 ### The two promises, and proof that their tests can fail
 
 - **TC-CLM-02** sends the same claim with the same `Idempotency-Key` twice. It checks that the
-  second answer is the same claim, marked `Idempotent-Replayed: true`. It then reads the state
+  second answer repeats the first one's whole body and `Location`, marked `Idempotent-Replayed: true`. It then reads the state
   afterwards: the event has exactly one claim, and availability counts its tickets once.
 - **TC-CLM-04** fills a ticket type and asks for one more ticket. It expects `409 SOLD_OUT` with
   `remaining: 0`, and checks that the claim count and availability did not change.
@@ -170,7 +170,8 @@ Against an unchanged copy, every test passes except the one skipped on purpose.
 - **Bodies checked against JSON Schema, not compared whole.** The schemas copy the field names and
   types from the OpenAPI description and require every field the API always sends. They allow
   extra fields, because ticket tiers will add some. Each test then checks only the values its
-  behaviour depends on.
+  behaviour depends on. TC-CLM-02 does compare two whole answers, the claim and its retry: a new
+  field would be in both.
 - **Error shapes checked on every error.** Error answers are validated against the shared error schema
   (`status`, `error`, `message`, `fields`), and the `status` in the body must match the HTTP
   status. Tests for a 400, 409 or 422 also check the field or `code` that explains the error.
