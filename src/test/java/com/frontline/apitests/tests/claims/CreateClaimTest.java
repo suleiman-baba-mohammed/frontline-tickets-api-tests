@@ -131,8 +131,9 @@ class CreateClaimTest extends BaseApiTest {
         retry.then().statusCode(SC_CREATED)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM))
                 .header(REPLAYED_HEADER, equalTo("true"))
-                .header("Location", equalTo(first.header("Location")))
-                .body("id", equalTo(first.jsonPath().getInt("id")));
+                .header("Location", equalTo(first.header("Location")));
+        // Two answers from the same API, so a new field appears in both and breaks nothing.
+        assertThat(retry.jsonPath().getMap("$"), equalTo(first.jsonPath().getMap("$")));
         // The proof is the state afterwards: one claim, and its tickets counted once.
         assertThat(claimCountForEvent(eventId), equalTo(1));
         assertThat(claimedCount(eventId, ticketTypeId), equalTo(QUANTITY));
