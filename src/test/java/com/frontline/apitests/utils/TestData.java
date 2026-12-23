@@ -38,6 +38,12 @@ public final class TestData {
         return UUID.randomUUID().toString();
     }
 
+    /** A new key padded to this many characters. */
+    public static String newKey(int length) {
+        String key = newKey();
+        return key + "k".repeat(length - key.length());
+    }
+
     /** A buyer name no other test uses, so a search by name finds only this test's claims. */
     public static String uniqueBuyerName() {
         return CLAIMS.valid().get("buyerName") + " " + UUID.randomUUID().toString().substring(0, 8);
