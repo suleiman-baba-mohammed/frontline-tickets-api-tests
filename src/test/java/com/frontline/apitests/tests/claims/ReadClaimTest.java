@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static com.frontline.apitests.utils.Fixtures.cancelClaim;
 import static com.frontline.apitests.utils.Fixtures.createClaim;
 import static com.frontline.apitests.utils.Fixtures.createEvent;
 import static com.frontline.apitests.utils.Fixtures.createTicketType;
@@ -26,9 +27,11 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.apache.http.HttpStatus.SC_NOT_FOUND;
 import static org.apache.http.HttpStatus.SC_OK;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 
 @Feature("Claims")
@@ -155,6 +158,48 @@ class ReadClaimTest extends BaseApiTest {
         response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM))
                 .body("eventName", equalTo(EVENTS.valid().get("name")));
+    }
+
+    @Test
+    @TmsLink("TC-CLM-21")
+    @Story("List claims")
+    @DisplayName("GET /api/claims without a filter lists the claims of every event")
+    void listsClaimsOfEveryEvent() {
+        // given
+        long firstEventId = createEvent();
+        long secondEventId = createEvent();
+        long firstClaim = createClaim(firstEventId, claimBody(createTicketType(firstEventId)));
+        long secondClaim = createClaim(secondEventId, claimBody(createTicketType(secondEventId)));
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.CLAIMS);
+
+        // then
+        response.then().statusCode(SC_OK)
+                .body(matchesJsonSchemaInClasspath(Schemas.CLAIM_LIST))
+                .body("id", hasItems((int) firstClaim, (int) secondClaim));
+    }
+
+    @Test
+    @TmsLink("TC-CLM-22")
+    @Story("List claims")
+    @DisplayName("GET .../claims still lists a cancelled claim")
+    void listsCancelledClaim() {
+        // given
+        long eventId = createEvent();
+        long claimId = createClaim(eventId, claimBody(createTicketType(eventId)));
+        cancelClaim(claimId);
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.EVENT_CLAIMS, eventId);
+
+        // then
+        response.then().statusCode(SC_OK)
+                .body(matchesJsonSchemaInClasspath(Schemas.CLAIM_LIST))
+                .body("id", contains((int) claimId))
+                .body("status", contains("CANCELLED"));
     }
 
     private static Map<String, Object> claimBy(String buyerName, long ticketTypeId) {

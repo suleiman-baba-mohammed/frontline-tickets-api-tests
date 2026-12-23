@@ -174,6 +174,8 @@ means an event, and a ticket type in it, created by the test itself.
 | TC-CLM-18 | `POST /api/claims/{claimId}/cancellation` | Cancel twice | Retry safety | A cancelled claim | none | 200; same `cancelledAt`; availability unchanged |
 | TC-CLM-19 | `POST /api/claims/{claimId}/cancellation` | Cancel an unknown claim | Negative | An id one past the newest claim | none | 404 |
 | TC-CLM-20 | `POST .../claims` | Retry a refused claim with the same key | Retry safety | A claim refused as sold out; the earlier claim then cancelled | The refused claim and its key again | 201, not a replay; its tickets are counted |
+| TC-CLM-21 | `GET /api/claims` | List every claim | Happy | A claim in each of two fresh events | none | 200; both claims are in the list |
+| TC-CLM-22 | `GET .../claims` | Cancelled claim stays in the list | Happy | A cancelled claim | none | 200; the claim is listed as `CANCELLED` |
 
 ### Availability
 
