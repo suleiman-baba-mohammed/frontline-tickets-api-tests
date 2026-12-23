@@ -162,7 +162,7 @@ means an event, and a ticket type in it, created by the test itself.
 |---|---|---|---|---|---|---|
 | TC-CLM-01 | `POST .../claims` | Claim tickets | Happy | Fresh event | Valid claim, new key | 201; `Location` ends with `/api/claims/{id}`; schema; `status` `CONFIRMED`; `unitPrice` = the ticket type's price; `totalPrice` = that price × `quantity`; `GET` on `Location` returns it |
 | TC-CLM-02 | `POST .../claims` | **Retry with the same key issues no second ticket** | Retry safety | Fresh event | Same claim and key sent twice | Both answers have the same `Location` and the same body; the second has `Idempotent-Replayed: true`; the event has exactly 1 claim; availability `claimed` equals one claim's quantity |
-| TC-CLM-03 | `POST .../claims` | Same key, different request | Conflict | Fresh event | Key used, then reused with another quantity | 422 `IDEMPOTENCY_KEY_REUSED`; still 1 claim |
+| TC-CLM-03 | `POST .../claims` | Same key, different request (data-driven) | Conflict | Fresh event | Key used, then reused with another quantity, or by another buyer | 422 `IDEMPOTENCY_KEY_REUSED`; still 1 claim |
 | TC-CLM-04 | `POST .../claims` | **Sold-out ticket type is refused** | Conflict | Fresh event, capacity 2, both tickets claimed | Claim 1 more | 409 `SOLD_OUT`, `remaining` 0; still 1 claim; availability unchanged |
 | TC-CLM-05 | `POST .../claims` | More tickets than are left | Conflict | Fresh event, capacity 3, 2 claimed | Claim 2 | 409 `SOLD_OUT`, `remaining` 1; nothing taken |
 | TC-CLM-06 | `POST .../claims` | Missing `Idempotency-Key` | Negative | Fresh event | Valid claim, no key | 400; `fields.Idempotency-Key`; no claim made |

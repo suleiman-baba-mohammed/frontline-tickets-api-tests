@@ -66,5 +66,19 @@
         "buyerName": "Nana Akua Serwaa Boatemaa Owusu-Ansah Nana Akua Serwaa Boatemaa Owusu-Ansah Nana Akua Serwaa Boatema"
       }
     }
+  ],
+  "different": [
+    {
+      "name": "another quantity",
+      "changes": {
+        "quantity": 3
+      }
+    },
+    {
+      "name": "another buyer",
+      "changes": {
+        "buyerName": "Kofi Boateng"
+      }
+    }
   ]
 }
