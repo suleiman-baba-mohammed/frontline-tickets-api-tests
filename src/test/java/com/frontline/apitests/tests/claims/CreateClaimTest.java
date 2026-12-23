@@ -119,6 +119,7 @@ class CreateClaimTest extends BaseApiTest {
         Response first = given().spec(RequestSpecs.claim(body, key))
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
         first.then().statusCode(SC_CREATED)
+                .header("Location", notNullValue())
                 .header(REPLAYED_HEADER, nullValue());
 
         // when
