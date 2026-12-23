@@ -2,6 +2,10 @@ name: API tests
 
 on:
   push:
+  # The API changes in its own repository, which cannot start this workflow. A daily run
+  # catches those changes. Times are UTC.
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 env:
