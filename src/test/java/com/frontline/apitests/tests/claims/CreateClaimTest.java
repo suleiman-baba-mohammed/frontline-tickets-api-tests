@@ -29,7 +29,9 @@ import static com.frontline.apitests.utils.Fixtures.createTicketType;
 import static com.frontline.apitests.utils.Fixtures.deletedEventId;
 import static com.frontline.apitests.utils.TestData.CLAIMS;
 import static com.frontline.apitests.utils.TestData.QUANTITY;
+import static com.frontline.apitests.utils.TestData.TICKET_TYPES;
 import static com.frontline.apitests.utils.TestData.claimBody;
+import static com.frontline.apitests.utils.TestData.decimal;
 import static com.frontline.apitests.utils.TestData.newKey;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
@@ -89,9 +91,10 @@ class CreateClaimTest extends BaseApiTest {
                 .body("status", equalTo("CONFIRMED"))
                 .body("cancelledAt", nullValue());
 
-        BigDecimal unitPrice = response.jsonPath().get("unitPrice");
-        BigDecimal totalPrice = response.jsonPath().get("totalPrice");
-        assertThat(totalPrice, comparesEqualTo(unitPrice.multiply(BigDecimal.valueOf(QUANTITY))));
+        BigDecimal price = decimal(TICKET_TYPES.valid().get("price"));
+        assertThat(decimal(response.path("unitPrice")), comparesEqualTo(price));
+        assertThat(decimal(response.path("totalPrice")),
+                comparesEqualTo(price.multiply(BigDecimal.valueOf(QUANTITY))));
 
         long claimId = response.jsonPath().getLong("id");
         String location = response.header("Location");
