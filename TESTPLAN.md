@@ -154,7 +154,7 @@ means an event, and a ticket type in it, created by the test itself.
 
 | ID | Endpoint | Scenario | Type | Precondition | Request data | Expected result |
 |---|---|---|---|---|---|---|
-| TC-CLM-01 | `POST .../claims` | Claim tickets | Happy | Fresh event | Valid claim, new key | 201; `Location` ends with `/api/claims/{id}`; schema; `status` `CONFIRMED`; `totalPrice` = `unitPrice` × `quantity`; `GET` on `Location` returns it |
+| TC-CLM-01 | `POST .../claims` | Claim tickets | Happy | Fresh event | Valid claim, new key | 201; `Location` ends with `/api/claims/{id}`; schema; `status` `CONFIRMED`; `unitPrice` = the ticket type's price; `totalPrice` = that price × `quantity`; `GET` on `Location` returns it |
 | TC-CLM-02 | `POST .../claims` | **Retry with the same key issues no second ticket** | Retry safety | Fresh event | Same claim and key sent twice | Both answers have the same claim `id`; the second has `Idempotent-Replayed: true`; the event has exactly 1 claim; availability `claimed` equals one claim's quantity |
 | TC-CLM-03 | `POST .../claims` | Same key, different request | Conflict | Fresh event | Key used, then reused with another quantity | 422 `IDEMPOTENCY_KEY_REUSED`; still 1 claim |
 | TC-CLM-04 | `POST .../claims` | **Sold-out ticket type is refused** | Conflict | Fresh event, capacity 2, both tickets claimed | Claim 1 more | 409 `SOLD_OUT`, `remaining` 0; still 1 claim; availability unchanged |

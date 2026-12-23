@@ -109,8 +109,8 @@ class TicketTypeApiTest extends BaseApiTest {
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE))
                 .body("eventId", equalTo((int) eventId))
                 .body("name", equalTo(TICKET_TYPES.valid().get("name")))
-                .body("price", comparesEqualTo(decimal(TICKET_TYPES.valid().get("price"))))
                 .body("capacity", equalTo(TICKET_TYPES.valid().get("capacity")));
+        assertThat(decimal(response.path("price")), comparesEqualTo(decimal(TICKET_TYPES.valid().get("price"))));
 
         long id = response.jsonPath().getLong("id");
         assertThat(response.header("Location"), endsWith("/api/events/" + eventId + "/ticket-types/" + id));
@@ -229,8 +229,8 @@ class TicketTypeApiTest extends BaseApiTest {
         // then
         response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.TICKET_TYPE))
-                .body("price", comparesEqualTo(decimal(TICKET_TYPES.updated().get("price"))))
                 .body("capacity", equalTo(TICKET_TYPES.updated().get("capacity")));
+        assertThat(decimal(response.path("price")), comparesEqualTo(decimal(TICKET_TYPES.updated().get("price"))));
 
         given().spec(RequestSpecs.api())
                 .when().get(ApiPaths.TICKET_TYPE, eventId, ticketTypeId)
