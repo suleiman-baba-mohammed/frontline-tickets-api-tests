@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import static com.frontline.apitests.utils.Fixtures.cancelClaim;
 import static com.frontline.apitests.utils.Fixtures.claimCountForEvent;
 import static com.frontline.apitests.utils.Fixtures.claimedCount;
 import static com.frontline.apitests.utils.Fixtures.createClaim;
@@ -308,5 +309,33 @@ class CreateClaimTest extends BaseApiTest {
                 .body("code", equalTo("TICKET_TYPE_NOT_IN_EVENT"))
                 .body("fields.ticketTypeId", notNullValue());
         assertThat(claimCountForEvent(eventId), equalTo(0));
+    }
+
+    @Test
+    @TmsLink("TC-CLM-20")
+    @Story("Retry safety")
+    @Severity(SeverityLevel.CRITICAL)
+    @DisplayName("POST .../claims accepts a refused claim's key again once tickets are free")
+    void refusedClaimCanBeRetriedWithTheSameKey() {
+        // given
+        long eventId = createEvent();
+        long ticketTypeId = createTicketType(eventId, QUANTITY);
+        Map<String, Object> body = claimBody(ticketTypeId);
+        long earlierClaimId = createClaim(eventId, body);
+        String key = newKey();
+        given().spec(RequestSpecs.claim(body, key))
+                .when().post(ApiPaths.EVENT_CLAIMS, eventId)
+                .then().statusCode(SC_CONFLICT);
+        cancelClaim(earlierClaimId);
+
+        // when
+        Response response = given().spec(RequestSpecs.claim(body, key))
+                .when().post(ApiPaths.EVENT_CLAIMS, eventId);
+
+        // then
+        response.then().statusCode(SC_CREATED)
+                .header(REPLAYED_HEADER, nullValue())
+                .body("status", equalTo("CONFIRMED"));
+        assertThat(claimedCount(eventId, ticketTypeId), equalTo(QUANTITY));
     }
 }
