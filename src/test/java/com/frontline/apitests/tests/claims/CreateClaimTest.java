@@ -66,6 +66,10 @@ class CreateClaimTest extends BaseApiTest {
         return CLAIMS.accepted();
     }
 
+    static List<BodyCase> differentClaims() {
+        return CLAIMS.different();
+    }
+
     @Test
     @TmsLink("TC-CLM-01")
     @Story("Claim tickets")
@@ -139,12 +143,13 @@ class CreateClaimTest extends BaseApiTest {
         assertThat(claimedCount(eventId, ticketTypeId), equalTo(QUANTITY));
     }
 
-    @Test
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("differentClaims")
     @TmsLink("TC-CLM-03")
     @Story("Retry safety")
     @Severity(SeverityLevel.CRITICAL)
     @DisplayName("POST .../claims refuses a key reused for a different request")
-    void refusesKeyReusedForDifferentRequest() {
+    void refusesKeyReusedForDifferentRequest(BodyCase different) {
         // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
@@ -152,11 +157,10 @@ class CreateClaimTest extends BaseApiTest {
         given().spec(RequestSpecs.claim(claimBody(ticketTypeId), key))
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId)
                 .then().statusCode(SC_CREATED);
-        Map<String, Object> different = claimBody(ticketTypeId);
-        different.put("quantity", QUANTITY + 1);
+        Map<String, Object> body = different.applyTo(claimBody(ticketTypeId));
 
         // when
-        Response response = given().spec(RequestSpecs.claim(different, key))
+        Response response = given().spec(RequestSpecs.claim(body, key))
                 .when().post(ApiPaths.EVENT_CLAIMS, eventId);
 
         // then
