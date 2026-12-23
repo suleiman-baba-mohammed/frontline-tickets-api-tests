@@ -7,22 +7,23 @@ import com.frontline.apitests.utils.Schemas;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import io.qameta.allure.TmsLink;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static com.frontline.apitests.utils.Fixtures.EVENTS;
-import static com.frontline.apitests.utils.Fixtures.claimBody;
 import static com.frontline.apitests.utils.Fixtures.createClaim;
 import static com.frontline.apitests.utils.Fixtures.createEvent;
 import static com.frontline.apitests.utils.Fixtures.createTicketType;
+import static com.frontline.apitests.utils.Fixtures.deleteEvent;
 import static com.frontline.apitests.utils.Fixtures.deletedEventId;
-import static com.frontline.apitests.utils.Fixtures.uniqueBuyerName;
+import static com.frontline.apitests.utils.TestData.EVENTS;
+import static com.frontline.apitests.utils.TestData.claimBody;
+import static com.frontline.apitests.utils.TestData.uniqueBuyerName;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.apache.http.HttpStatus.SC_NOT_FOUND;
-import static org.apache.http.HttpStatus.SC_NO_CONTENT;
 import static org.apache.http.HttpStatus.SC_OK;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
@@ -37,14 +38,18 @@ class ReadClaimTest extends BaseApiTest {
     @Story("Read a claim")
     @DisplayName("GET /api/claims/{claimId} returns the claim")
     void readsClaim() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
         Map<String, Object> body = claimBody(ticketTypeId);
         long claimId = createClaim(eventId, body);
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.CLAIM, claimId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.CLAIM, claimId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM))
                 .body("id", equalTo((int) claimId))
                 .body("eventId", equalTo((int) eventId))
@@ -56,12 +61,16 @@ class ReadClaimTest extends BaseApiTest {
     @Story("Read a claim")
     @DisplayName("GET /api/claims/{claimId} answers 404 for an unknown claim")
     void unknownClaimIsNotFound() {
+        // given
         long eventId = createEvent();
         long newestClaimId = createClaim(eventId, claimBody(createTicketType(eventId)));
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.CLAIM, newestClaimId + 1)
-                .then().statusCode(SC_NOT_FOUND)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.CLAIM, newestClaimId + 1);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -70,14 +79,18 @@ class ReadClaimTest extends BaseApiTest {
     @Story("List claims")
     @DisplayName("GET .../claims lists exactly this event's claims")
     void listsClaimsOfEvent() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
         long firstClaim = createClaim(eventId, claimBody(ticketTypeId));
         long secondClaim = createClaim(eventId, claimBody(ticketTypeId));
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.EVENT_CLAIMS, eventId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.EVENT_CLAIMS, eventId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM_LIST))
                 .body("id", containsInAnyOrder((int) firstClaim, (int) secondClaim));
     }
@@ -87,9 +100,15 @@ class ReadClaimTest extends BaseApiTest {
     @Story("List claims")
     @DisplayName("GET .../claims answers 404 for an unknown event")
     void listingForUnknownEventIsNotFound() {
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.EVENT_CLAIMS, deletedEventId())
-                .then().statusCode(SC_NOT_FOUND)
+        // given
+        long unknownEventId = deletedEventId();
+
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.EVENT_CLAIMS, unknownEventId);
+
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
                 .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 
@@ -98,6 +117,7 @@ class ReadClaimTest extends BaseApiTest {
     @Story("List claims")
     @DisplayName("GET /api/claims?buyerName= finds only that buyer's claims")
     void findsClaimsByBuyerName() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
         String buyer = uniqueBuyerName();
@@ -105,10 +125,13 @@ class ReadClaimTest extends BaseApiTest {
         long secondClaim = createClaim(eventId, claimBy(buyer, ticketTypeId));
         createClaim(eventId, claimBy(uniqueBuyerName(), ticketTypeId));
 
-        given().spec(RequestSpecs.api())
+        // when
+        Response response = given().spec(RequestSpecs.api())
                 .queryParam("buyerName", buyer)
-                .when().get(ApiPaths.CLAIMS)
-                .then().statusCode(SC_OK)
+                .when().get(ApiPaths.CLAIMS);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM_LIST))
                 .body("$", hasSize(2))
                 .body("id", containsInAnyOrder((int) firstClaim, (int) secondClaim))
@@ -120,16 +143,17 @@ class ReadClaimTest extends BaseApiTest {
     @Story("Read a claim")
     @DisplayName("GET /api/claims/{claimId} still returns a claim after its event is deleted")
     void claimIsKeptAfterEventIsDeleted() {
+        // given
         long eventId = createEvent();
         long claimId = createClaim(eventId, claimBody(createTicketType(eventId)));
+        deleteEvent(eventId);
 
-        given().spec(RequestSpecs.api())
-                .when().delete(ApiPaths.EVENT, eventId)
-                .then().statusCode(SC_NO_CONTENT);
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().get(ApiPaths.CLAIM, claimId);
 
-        given().spec(RequestSpecs.api())
-                .when().get(ApiPaths.CLAIM, claimId)
-                .then().statusCode(SC_OK)
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM))
                 .body("eventName", equalTo(EVENTS.valid().get("name")));
     }

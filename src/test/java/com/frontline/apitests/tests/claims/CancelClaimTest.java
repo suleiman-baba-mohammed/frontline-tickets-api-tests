@@ -11,11 +11,12 @@ import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static com.frontline.apitests.utils.Fixtures.claimBody;
+import static com.frontline.apitests.utils.Fixtures.cancelClaim;
 import static com.frontline.apitests.utils.Fixtures.claimedCount;
 import static com.frontline.apitests.utils.Fixtures.createClaim;
 import static com.frontline.apitests.utils.Fixtures.createEvent;
 import static com.frontline.apitests.utils.Fixtures.createTicketType;
+import static com.frontline.apitests.utils.TestData.claimBody;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.apache.http.HttpStatus.SC_NOT_FOUND;
@@ -34,17 +35,21 @@ class CancelClaimTest extends BaseApiTest {
     @Story("Cancel a claim")
     @DisplayName("POST /api/claims/{claimId}/cancellation cancels the claim and frees its tickets")
     void cancelsClaim() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
         long claimId = createClaim(eventId, claimBody(ticketTypeId));
 
-        cancel(claimId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().post(ApiPaths.CANCELLATION, claimId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(Schemas.CLAIM))
                 .body("id", equalTo((int) claimId))
                 .body("status", equalTo(CANCELLED))
                 .body("cancelledAt", notNullValue());
-
         assertThat(claimedCount(eventId, ticketTypeId), equalTo(0));
     }
 
@@ -53,18 +58,20 @@ class CancelClaimTest extends BaseApiTest {
     @Story("Cancel a claim")
     @DisplayName("POST /api/claims/{claimId}/cancellation sent twice changes nothing the second time")
     void cancellingTwiceChangesNothing() {
+        // given
         long eventId = createEvent();
         long ticketTypeId = createTicketType(eventId);
         long claimId = createClaim(eventId, claimBody(ticketTypeId));
-        String firstCancelledAt = cancel(claimId)
-                .then().statusCode(SC_OK)
-                .extract().jsonPath().getString("cancelledAt");
+        String firstCancelledAt = cancelClaim(claimId);
 
-        cancel(claimId)
-                .then().statusCode(SC_OK)
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().post(ApiPaths.CANCELLATION, claimId);
+
+        // then
+        response.then().statusCode(SC_OK)
                 .body("status", equalTo(CANCELLED))
                 .body("cancelledAt", equalTo(firstCancelledAt));
-
         assertThat(claimedCount(eventId, ticketTypeId), equalTo(0));
     }
 
@@ -73,16 +80,16 @@ class CancelClaimTest extends BaseApiTest {
     @Story("Cancel a claim")
     @DisplayName("POST /api/claims/{claimId}/cancellation answers 404 for an unknown claim")
     void cancellingUnknownClaimIsNotFound() {
+        // given
         long eventId = createEvent();
         long newestClaimId = createClaim(eventId, claimBody(createTicketType(eventId)));
 
-        cancel(newestClaimId + 1)
-                .then().statusCode(SC_NOT_FOUND)
-                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
-    }
+        // when
+        Response response = given().spec(RequestSpecs.api())
+                .when().post(ApiPaths.CANCELLATION, newestClaimId + 1);
 
-    private static Response cancel(long claimId) {
-        return given().spec(RequestSpecs.api())
-                .when().post(ApiPaths.CANCELLATION, claimId);
+        // then
+        response.then().statusCode(SC_NOT_FOUND)
+                .body(matchesJsonSchemaInClasspath(Schemas.ERROR));
     }
 }

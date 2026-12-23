@@ -101,7 +101,7 @@ src/test/java/com/frontline/apitests/
   config/TestConfig         where the API is: -Dapi.baseUri, else config/dev.properties
   specs/RequestSpecs        settings every request shares (base URI, JSON, Allure filter)
   models/                   test data shapes: ResourceData (one data file), BodyCase (one case)
-  utils/                    API paths, schema names, the data reader, and Fixtures
+  utils/                    paths, schema names, TestData (what to send), Fixtures (set-up)
   tests/events/             one class per area of the API
   tests/tickettypes/
   tests/claims/             create, read and cancel claims
